@@ -1,0 +1,46 @@
+async function loadGraphData() {
+  const container = document.getElementById('graph-container') || document.body;
+  
+  try {
+    const response = await fetch('/api/graph');
+    const result = await response.json();
+
+    if (!result.success || !result.data || result.data.length === 0) {
+      container.innerHTML = `<div style="color: red; padding: 20px;">No graph data found. Try reloading.</div>`;
+      return;
+    }
+
+    // Build visual cards for each relationship link
+    let html = '<div style="display: flex; flex-direction: column; gap: 15px; padding: 20px;">';
+    
+    result.data.forEach((item, index) => {
+      html += `
+        <div style="border: 1px solid #ccc; border-radius: 8px; padding: 15px; background: #f9f9f9; display: flex; align-items: center; justify-content: space-between;">
+          <div style="background: #e0f2fe; padding: 10px; border-radius: 6px;">
+            <strong>${item.sourceType}</strong><br>
+            <span>${item.sourceName}</span>
+          </div>
+          
+          <div style="font-weight: bold; color: #2563eb;">
+            ─── [ ${item.relationship} ] ───►
+          </div>
+          
+          <div style="background: #dcfce7; padding: 10px; border-radius: 6px;">
+            <strong>${item.targetType}</strong><br>
+            <span>${item.targetName}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    html += '</div>';
+    container.innerHTML = html;
+
+  } catch (err) {
+    console.error("Failed to load graph data:", err);
+    container.innerHTML = `<div style="color: red; padding: 20px;">Error connecting to API: ${err.message}</div>`;
+  }
+}
+
+// Automatically load graph on page open
+document.addEventListener('DOMContentLoaded', loadGraphData);
